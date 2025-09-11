@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Graduation Pathways Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --fg:#111; --bg:#f7f7fb; --card:#fff; --muted:#666; --accent:#2563eb; --ok:#0a8a00; --bad:#b10e0e; }
+    body { margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    header { background:#fff; border-bottom:1px solid #eee; padding:12px 16px; position:sticky; top:0; z-index:10; }
+    header h1 { margin:0; font-size:18px; }
+    header nav a { color:var(--accent); text-decoration:none; margin-right:12px; }
+    main { max-width:1200px; margin:0 auto; padding:16px; }
+    section { background:var(--card); border:1px solid #eee; border-radius:10px; padding:16px; margin-bottom:16px; }
+    h2 { font-size:16px; margin-top:0; }
+    label { display:block; font-size:12px; color:var(--muted); margin-top:10px; }
+    input, select, textarea { width:100%; padding:8px; border:1px solid #ddd; border-radius:8px; font-size:14px; }
+    textarea { min-height:100px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .row { display:flex; gap:10px; }
+    .row > * { flex:1; }
+    button { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 14px; font-weight:600; cursor:pointer; }
+    .pill { display:inline-block; background:#eef2ff; color:#243187; padding:2px 8px; border-radius:999px; margin:2px; font-size:12px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .ok { color:var(--ok); font-weight:700; }
+    .bad { color:var(--bad); font-weight:700; }
+    .plans { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+    @media (max-width:1000px) { .plans { grid-template-columns: 1fr; } }
+    .plan { background:#fff; border:1px solid #eaeaea; border-radius:10px; padding:12px; }
+    .plan h3 { margin:0 0 8px 0; font-size:15px; }
+    .course { border-top:1px dashed #eee; padding:8px 0; }
+    .course:first-child { border-top:none; }
+    .meta { display:flex; gap:10px; font-size:12px; color:var(--muted); }
+    .footer { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+    .small { font-size:12px; }
+    .right { text-align:right; }
+    .chip { display:inline-block; background:#f2f2f2; padding:2px 6px; border-radius:6px; font-size:12px; margin-left:6px; }
+    .warn { background:#fff7e6; border:1px solid #ffdda3; padding:8px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Graduation Pathways Planner</h1>
+    <nav>
+      <a href="/">← Back to App</a>
+      <a href="/kb.html">KB Console</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Input</h2>
+      <div class="row">
+        <div>
+          <label>Program</label>
+          <select id="program_select"></select>
+        </div>
+        <div>
+          <label>Max Plans</label>
+          <input id="max_plans" type="number" min="1" value="6" />
+        </div>
+        <div>
+          <label>Max Options per Course (prereq branches)</label>
+          <input id="max_opts" type="number" min="1" value="3" />
+        </div>
+        <div>
+          <label>Include Elective Prereqs</label>
+          <select id="include_prereqs">
+            <option value="true" selected>Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Student ID</label>
+          <input id="s_id" placeholder="S001" />
+        </div>
+        <div>
+          <label>Name</label>
+          <input id="s_name" placeholder="Alice" />
+        </div>
+      </div>
+      <label>Transcript JSON</label>
+      <textarea id="s_transcript" placeholder='[{"code":"CS 101","grade":3.5},{"code":"MATH 115","grade":3.2},{"code":"ENG 101","grade":3.1}]'></textarea>
+      <div style="margin-top:10px;">
+        <button id="btn_generate">Generate Pathways</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Results</h2>
+      <div id="notes"></div>
+      <div id="summary" class="small muted"></div>
+      <div class="plans" id="plans"></div>
+    </section>
+  </main>
+
+  <script src="/planner.js"></script>
+</body>
+</html>
