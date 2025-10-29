@@ -8,13 +8,14 @@ let idCounter = 1;
 let draggedElement = null;
 
 // Initialize the application
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     generateTimeSlots();
+    await loadClassDatabase(); // Ensure database is loaded first
+    loadWhatIfSchedule();      // Then load the what-if schedule
     updateSummaryStats();
-    loadClassDatabase();
 });
 
-function loadClassDatabase() {
+async function loadClassDatabase() {
     const savedDatabase = localStorage.getItem('classDatabase');
     if (savedDatabase) {
         try {
@@ -26,6 +27,55 @@ function loadClassDatabase() {
         }
     }
 }
+
+function loadWhatIfSchedule() {
+    const whatIfData = localStorage.getItem('whatIfSchedule');
+    if (whatIfData) {
+        localStorage.removeItem('whatIfSchedule'); // Clean up immediately
+        try {
+            const courseCodes = JSON.parse(whatIfData);
+            if (Array.isArray(courseCodes)) {
+                clearAllSchedule(true); // Clear schedule silently
+
+                let loadedCount = 0;
+                let notFound = [];
+
+                courseCodes.forEach(code => {
+                    const dbClass = Object.values(classDatabase).find(c => c.name.startsWith(code));
+                    if (dbClass) {
+                        const classId = `class_${idCounter++}`;
+                        scheduleData.classes[classId] = {
+                            id: classId,
+                            name: dbClass.name,
+                            instructor: dbClass.instructor,
+                            days: [...dbClass.days],
+                            time: dbClass.time,
+                            type: 'class'
+                        };
+                        loadedCount++;
+                    } else {
+                        notFound.push(code);
+                    }
+                });
+
+                // Batch update the UI
+                Object.keys(scheduleData.classes).forEach(classId => visualizeScheduleItem(classId, 'class'));
+                updateClassesList();
+                updateSummaryStats();
+
+                let alertMessage = `Loaded ${loadedCount} of ${courseCodes.length} classes from the graduation plan.`;
+                if (notFound.length > 0) {
+                    alertMessage += `\n\nCould not find the following classes in the database:\n- ${notFound.join('\n- ')}`;
+                }
+                alert(alertMessage);
+            }
+        } catch (error) {
+            console.error('Error loading what-if schedule:', error);
+            alert('An error occurred while loading the what-if schedule.');
+        }
+    }
+}
+
 
 function saveClassDatabase() {
     const csvData = generateClassDatabaseCSV();
@@ -1024,8 +1074,9 @@ function getDayIndexFromName(dayName) {
     return dayMappings[dayName.toLowerCase()] ?? -1;
 }
 // Clear all schedule data
-function clearAllSchedule() {
-    if (confirm('Are you sure you want to clear all schedule data? This cannot be undone.')) {
+function clearAllSchedule(silent = false) {
+    const doClear = silent || confirm('Are you sure you want to clear all schedule data? This cannot be undone.');
+    if (doClear) {
         // Clear data
         scheduleData.classes = {};
         scheduleData.work = {};
@@ -1036,6 +1087,8 @@ function clearAllSchedule() {
         updateClassesList();
         updateWorkList();
         updateSummaryStats();
-        alert('All schedule data has been cleared.');
+        if (!silent) {
+            alert('All schedule data has been cleared.');
+        }
     }
 }

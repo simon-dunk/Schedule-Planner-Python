@@ -82,6 +82,16 @@ function renderPlans(result) {
       card.appendChild(miss);
     }
 
+    const populateButton = document.createElement('button');
+    populateButton.textContent = 'Populate Schedule';
+    populateButton.style.marginTop = '10px';
+    populateButton.onclick = () => {
+      const courseCodes = plan.courses.map(c => c.code);
+      localStorage.setItem('whatIfSchedule', JSON.stringify(courseCodes));
+      window.location.href = '/';
+    };
+    card.appendChild(populateButton);
+
     plansWrap.appendChild(card);
   });
 }

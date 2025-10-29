@@ -822,28 +822,36 @@ def generate_graduation_plans(
 # -----------------------------
 
 def seed_example(catalog: Catalog, program: Program):
-    # Courses
-    for c in [
-        Course("CS 101", "Intro to CS", 3, area="CS", level=100),
-        Course("CS 201", "Data Structures", 3, area="CS", level=200),
-        Course("CS 301", "Algorithms", 3, area="CS", level=300),
-        Course("CS 495", "Capstone Project", 3, area="CS", level=400, tags={"capstone"}),
-        Course("MATH 101", "Calculus I", 4, area="MATH", level=100),
-        Course("MATH 115", "Applied Calculus", 4, area="MATH", level=100),
-        Course("ENG 101", "Composition", 3, area="GENED:WRIT", level=100, tags={"writing"}),
-        Course("PHYS 101", "Physics I", 4, area="GENED:NATSCI", level=100, tags={"lab"}),
-        Course("HIST 201", "World History", 3, area="GENED:SS", level=200),
-    ]:
-        catalog.add_course(c)
+    # Courses from CSV data
+    courses_data = [
+        ("BISS 1123", "Dr. Dunk", 3, "BISS", 1000),
+        ("Chapel", "OBU", 1, "UNIV", 1000),
+        ("CIS 2123", "Dr. Carlson", 3, "CIS", 2000),
+        ("CIS 2513", "Dr. Dunk", 3, "CIS", 2000),
+        ("CIS 4043", "Dr. Darr", 3, "CIS", 4000),
+        ("MATH 1173", "Dr. Hands", 3, "MATH", 1000),
+        ("MATH 1173", "Dr. Hands", 3, "MATH", 1000),
+        ("MATH 2003", "Dr. Drake", 3, "MATH", 2000),
+        ("MATH 2003", "Dr. Drake", 3, "MATH", 2000),
+        ("MATH 2003", "Dr. Drake", 3, "MATH", 2000),
+        ("MATH 2013", "Dr. Who", 3, "MATH", 2000),
+        ("MATH 2013", "Dr. Who", 3, "MATH", 2000),
+        ("MGMT 3203", "Dr. Rudebock", 3, "MGMT", 3000),
+        ("MGMT 4703", "Dr. Dunk", 3, "MGMT", 4000),
+        ("Math 1173", "Dr. Crouch", 3, "MATH", 1000),
+    ]
 
-    # Prereqs
-    catalog.set_prerequisite("CS 201", all_of("CS 101", any_of("MATH 101", "MATH 115")))
-    catalog.set_prerequisite("CS 301", course("CS 201"))
-    catalog.set_prerequisite("CS 495", course("CS 301"))
+    for code, title, credits, area, level in courses_data:
+        # Create a unique title for courses with the same code but different instructors
+        unique_title = f"{title}"
+        
+        # Check if a course with the same code and title already exists
+        if not any(c.code == code and c.title == unique_title for c in catalog.courses.values()):
+            catalog.add_course(Course(code=code, title=unique_title, credits=credits, area=area, level=level))
 
-    # Rules
-    program.add_requirement(CoursesRequirement("Core CS Courses", ["CS 101", "CS 201", "CS 301"]))
-    program.add_requirement(CoursesRequirement("Capstone", ["CS 495"]))
-    program.add_requirement(CreditsRequirement("Upper-division CS credits (≥300)", 6, area="CS", level_at_least=300))
-    program.add_requirement(GPARequirement("Overall GPA ≥ 2.0", 2.0))
-    program.add_requirement(CreditsRequirement("General Education (Any) credits", 30))
+    # NOTE: Prerequisites and requirements have been cleared.
+    # You will need to re-add them based on the new course catalog.
+    # Example:
+    # catalog.set_prerequisite("CIS 4043", course("CIS 2123"))
+    # program.add_requirement(CoursesRequirement("Core CIS Courses", ["CIS 2123", "CIS 4043"]))
+    pass

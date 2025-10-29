@@ -650,7 +650,7 @@ def generate_graduation_plans(
             if code not in completed:
                 aug_transcript.append(CompletedCourse(code=code, grade=3.0, term="(planned)"))
         aug_student = Student(id=student.id, name=student.name, program_name=student.program_name, transcript=aug_transcript)
-        report = evaluate_graduation(aug_student, program, catalog)
+        report = evaluate_graduation(aug_student, program, CATALOG)
         detailed_courses = []
         for code in sorted(plan_set, key=lambda x: (catalog.courses.get(x).level if catalog.courses.get(x) else 0, x)):
             detailed_courses.append({
